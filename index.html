@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Fiara 草津店 ネット予約</title>
+<style>body{font-family:-apple-system,"Hiragino Sans",sans-serif;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#faf7fc;color:#444;text-align:center}
+.b{padding:24px}.s{width:36px;height:36px;border:4px solid #e3d6ee;border-top-color:#7b3fa8;border-radius:50%;margin:0 auto 16px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+a{color:#7b3fa8}#f{display:none;font-size:13px;margin-top:16px}</style>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+</head><body><div class="b"><div class="s"></div><div>予約ページを開いています…</div>
+<div id="f">開かないときは<a id="fl" href="#">こちら</a>から予約してください。</div></div>
+<script>
+// Fiara 草津店の予約ページの入口（LINEの中で開く）。
+// LINEの本人確認の印（IDトークン）を予約システムへPOSTで送り、本人用の予約ページを受け取って表示する。URLには何も載せず、ここでは何も保存しない。
+var LIFF_ID='2013484830-Shl1uGHw';
+var BOOK='https://script.google.com/macros/s/AKfycbyVCsfkmvjF-K3fm4ksj0zfV1azCs21hJn-4Dw0nPukMW5hBJ-GpRHExNBaqbOY4EeP/exec';
+document.getElementById('fl').href=BOOK;
+setTimeout(function(){document.getElementById('f').style.display='block'},8000);
+function plain(){location.replace(BOOK)}
+function show(idt){
+  fetch(BOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({api:'page',idt:idt||''})})
+    .then(function(r){return r.json()})
+    .then(function(j){if(!j.ok||!j.html){plain();return}document.open();document.write(j.html);document.close()})
+    .catch(function(){plain()});
+}
+liff.init({liffId:LIFF_ID}).then(function(){
+  if(!liff.isInClient()&&!liff.isLoggedIn()){show('');return} // LINEの外のブラウザ：ログインさせず、普通の予約ページを出す
+  if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
+  show(liff.getIDToken());
+}).catch(function(){plain()});
+</script></body></html>
